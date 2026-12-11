@@ -11,9 +11,9 @@ A release is a **signed, annotated git tag** `vX.Y.Z` on `main`. Packagist build
 
 Until the first tag, Packagist only shows `dev-main`.
 
-## Once: protect release tags
+## Release tags are protected
 
-Settings → Rules → Rulesets → **New tag ruleset**: tags matching `v*`, enforcement **Active**, rules **Restrict creations**, **Restrict updates**, **Restrict deletions** and **Block force pushes**, bypass list: repository admins only. This is the same as the Node SDK. A pushed tag is a published version on Packagist, so only maintainers may create tags, and nobody may move one.
+The tag ruleset **release tags** (Settings → Rules → Rulesets) was copied from the Node SDK when the repository was created. It covers tags matching `v*` and restricts creating, updating and deleting them, and force pushes. Only repository admins can bypass it. A pushed tag is a published version on Packagist, so only maintainers may create one, and nobody may move one.
 
 ## Every release
 
