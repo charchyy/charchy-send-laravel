@@ -1,0 +1,14 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: max
+    paths:
+        - src
+        - config
+    tmpDir: build/phpstan
+    ignoreErrors:
+        # A package's own config file is where env() belongs; Larastan only knows the app's config/ directory.
+        -
+            identifier: larastan.noEnvCallsOutsideOfConfig
+            path: config/charchy-send.php

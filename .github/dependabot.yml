@@ -1,0 +1,20 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+    # The ranges in composer.json are what users install with; widen them by
+    # hand when a new Laravel major ships (and add it to the CI matrix).
+    # Dependabot keeps the dev tooling current.
+    versioning-strategy: widen
+    groups:
+      dev-dependencies:
+        dependency-type: development

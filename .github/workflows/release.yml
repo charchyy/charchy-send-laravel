@@ -1,0 +1,81 @@
+# When a version tag `v<version>` is pushed — e.g. `v0.1.1` — checks it and
+# creates the GitHub release from that version's CHANGELOG.md entry.
+# Packagist publishes the tag by itself (its GitHub integration); nothing
+# here talks to Packagist, and no token is stored. Steps: RELEASING.md.
+#
+# Every action is pinned to a full commit SHA (its release in the comment).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Check the tag and create the GitHub release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: The tag is annotated and its commit is on main
+        run: |
+          # checkout may leave the pushed tag lightweight: fetch the tag object itself.
+          git fetch --force origin "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+          if [ "$(git cat-file -t "refs/tags/${GITHUB_REF_NAME}")" != "tag" ]; then
+            echo "::error::${GITHUB_REF_NAME} is a lightweight tag. Delete it and push a signed tag: git tag -s ${GITHUB_REF_NAME} -m \"${GITHUB_REF_NAME}\"."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::${GITHUB_REF_NAME} points at ${GITHUB_SHA}, which is not on main."
+            exit 1
+          fi
+
+      - name: The tag matches CharchySend::VERSION and CHANGELOG.md
+        id: version
+        run: |
+          version="$(sed -nE "s/.*const VERSION = '([^']+)'.*/\1/p" src/CharchySend.php)"
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match CharchySend::VERSION ${version} (expected v${version})."
+            exit 1
+          fi
+          awk -v heading="## ${version} " 'index($0, heading) == 1 { found = 1; next } found && /^## / { exit } found { print }' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::CHANGELOG.md has no entry \"## ${version} — <date>\"."
+            exit 1
+          fi
+          if grep -qE "^## ${version} — unreleased" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md still says ${version} is unreleased: put the date in."
+            exit 1
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" > /dev/null 2>&1; then
+            echo "::notice::The release ${GITHUB_REF_NAME} already exists."
+            exit 0
+          fi
+          prerelease=""
+          case "$VERSION" in 0.*|*-*) prerelease="--prerelease" ;; esac
+          gh release create "${GITHUB_REF_NAME}" --verify-tag --title "${GITHUB_REF_NAME}" --notes-file "$RUNNER_TEMP/notes.md" $prerelease
+          {
+            echo "### charchy/send-laravel ${VERSION} is released"
+            echo
+            echo "Packagist picks the tag up within a minute: https://packagist.org/packages/charchy/send-laravel"
+          } >> "$GITHUB_STEP_SUMMARY"

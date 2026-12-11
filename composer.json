@@ -1,0 +1,86 @@
+{
+    "name": "charchy/send-laravel",
+    "description": "The official Laravel package for Charchy Send — transactional email from your own domain: a mail transport for Mailables and notifications, an API client and facade, and verified webhooks as Laravel events.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "laravel",
+        "email",
+        "mail",
+        "transactional-email",
+        "email-api",
+        "mail-transport",
+        "webhooks",
+        "standard-webhooks",
+        "charchy",
+        "charchy-send"
+    ],
+    "homepage": "https://charchy.krd/docs/guides/laravel",
+    "authors": [
+        {
+            "name": "Charchy",
+            "email": "support@charchy.krd",
+            "homepage": "https://charchy.krd"
+        }
+    ],
+    "support": {
+        "email": "support@charchy.krd",
+        "issues": "https://github.com/charchyy/charchy-send-laravel/issues",
+        "source": "https://github.com/charchyy/charchy-send-laravel",
+        "docs": "https://charchy.krd/docs/guides/laravel",
+        "security": "https://github.com/charchyy/charchy-send-laravel/security/policy"
+    },
+    "require": {
+        "php": "^8.2",
+        "illuminate/contracts": "^11.0|^12.0|^13.0",
+        "illuminate/events": "^11.0|^12.0|^13.0",
+        "illuminate/http": "^11.0|^12.0|^13.0",
+        "illuminate/mail": "^11.0|^12.0|^13.0",
+        "illuminate/routing": "^11.0|^12.0|^13.0",
+        "illuminate/support": "^11.0|^12.0|^13.0",
+        "symfony/mailer": "^7.0|^8.0",
+        "symfony/mime": "^7.0|^8.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.4",
+        "laravel/pint": "^1.24",
+        "orchestra/testbench": "^9.14|^10.0|^11.0",
+        "phpunit/phpunit": "^10.5.35|^11.5|^12.0|^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Charchy\\Send\\Laravel\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Charchy\\Send\\Laravel\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Charchy\\Send\\Laravel\\CharchySendServiceProvider"
+            ],
+            "aliases": {
+                "CharchySend": "Charchy\\Send\\Laravel\\Facades\\CharchySend"
+            }
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "lint": "pint --test",
+        "format": "pint",
+        "check": [
+            "@lint",
+            "@analyse",
+            "@test"
+        ]
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
