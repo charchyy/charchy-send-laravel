@@ -2,7 +2,7 @@
 
 `charchy/send-laravel` follows semantic versioning. Until 1.0, a minor version may change the API; a patch never does.
 
-## 0.1.0 — unreleased
+## 0.1.0 — 2026-12-11
 
 The first version, for the Charchy Send v1 API. Laravel 11, 12 and 13; PHP 8.2+.
 
