@@ -743,7 +743,7 @@ components:
                 emails_left: { type: integer }
                 term_ends_at: { type: string, format: date-time }
         credits:
-          description: Pay-as-you-go credits, or null with none.
+          description: Extra emails bought on top of a plan, or null with none.
           oneOf:
             - type: "null"
             - type: object
@@ -813,6 +813,7 @@ components:
         - payload_too_large
         - invalid_attachment
         - too_many_recipients
+        - invalid_recipient_domain
         - schedule_out_of_range
         - insufficient_balance
         - rate_limit_exceeded
@@ -1069,7 +1070,7 @@ components:
               message: The request body is over 5 MB.
               docs: https://charchy.krd/docs/errors#payload_too_large
     Unprocessable:
-      description: "`invalid_attachment`, `too_many_recipients` or `schedule_out_of_range`."
+      description: "`invalid_attachment`, `too_many_recipients`, `invalid_recipient_domain` or `schedule_out_of_range`."
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
